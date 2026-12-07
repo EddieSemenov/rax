@@ -10,10 +10,25 @@ ROBOT_FACTS = {
                'tools': ('franka_status', 'franka_observe', 'franka_move_pose', 'franka_move_joints',
                          'franka_gripper', 'franka_pixel_to_position', 'franka_stream', 'franka_hold'),
                'overview_camera': 'left', 'overview': 'left exterior camera',
-               'cameras': ('left', 'right', 'wrist')},
+               'cameras': ('left', 'right', 'wrist'),
+               'move_joints': 'franka_move_joints', 'stream': 'franka_stream', 'reset': None,
+               'neutral': '`franka_move_joints` preset `home`', 'simulated': False},
     'mock': {'name': 'mock robot', 'status': 'status', 'observe': 'mock_observe', 'move': 'mock_move',
              'gripper': 'mock_move', 'pixel': 'mock_observe', 'tools': ('mock_observe', 'mock_move'),
-             'overview_camera': 'none', 'overview': 'no camera', 'cameras': ()},
+             'overview_camera': 'none', 'overview': 'no camera', 'cameras': (),
+             'move_joints': 'mock_move', 'stream': None, 'reset': None, 'neutral': '`mock_move` to the origin',
+             'simulated': False},
+    # PAROL6 in the parol6-manipulation MuJoCo chess scene (services/parol6_sim). Exploration resets are a tool;
+    # task success is judged by the environment and written where the agent cannot read it.
+    'parol6_sim': {'name': 'PAROL6', 'status': 'parol6_status', 'observe': 'parol6_observe',
+                   'move': 'parol6_move_pose', 'gripper': 'parol6_gripper', 'pixel': 'parol6_pixel_to_position',
+                   'tools': ('parol6_status', 'parol6_observe', 'parol6_pixel_to_position', 'parol6_check',
+                             'parol6_move_pose', 'parol6_move_joints', 'parol6_gripper', 'parol6_hold',
+                             'parol6_reset'),
+                   'overview_camera': 'gripper', 'overview': 'gripper camera (moves with the arm)',
+                   'cameras': ('gripper',), 'move_joints': 'parol6_move_joints', 'stream': None,
+                   'reset': 'parol6_reset', 'neutral': '`parol6_move_joints` preset `ready`', 'simulated': True,
+                   'exterior_cameras': False},
 }
 CLIS = ('claude',)
 

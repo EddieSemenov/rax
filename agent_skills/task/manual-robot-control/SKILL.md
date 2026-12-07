@@ -1,12 +1,14 @@
 ---
 name: manual-robot-control
-description: Solve the task on the real {{ robot.name }} by choosing robot actions directly from observations. Use for solving the task by hand, recovery, and preparing the scene for script tests.
+description: Solve the task on the {{ robot.name }} by choosing robot actions directly from observations. Use for solving the task by hand, recovery, and preparing the scene for script tests.
 ---
 
 # Manual robot control
 
-This is a real robot with people nearby. Every motion is physical and cannot be
-undone; move slowly, in small inspectable steps, and stop when unsure. First learn how
+{% if robot.simulated %}This is a MuJoCo simulation of a real {{ robot.name }} arm. Treat every motion as if it
+were physical: what you learn here, and the controller you write, will later run on the real arm with people
+nearby. Move in small inspectable steps, and stop when unsure.{% else %}This is a real robot with people nearby. Every motion is physical and cannot be
+undone; move slowly, in small inspectable steps, and stop when unsure.{% endif %} First learn how
 to complete the task yourself through the robot tools, then automate what worked.
 
 ## First look

@@ -50,7 +50,8 @@ SUBAGENT_TOOLS = ('Agent', 'Task')  # 'Task' is the tool's former name.
 RELAY_TOKEN = 'host-relay'  # Placeholder the relay replaces; not a credential.
 # Session files only the launcher and the robot service read.
 PRIVATE_FILES = ('configuration.json', 'model-relay.json', 'state.json', 'mcp.jsonl', 'frontend.log',
-                 'model-usage.jsonl', 'model-calls.json', 'agent-lifecycle.json', 'workspace-manifest.json')
+                 'model-usage.jsonl', 'model-calls.json', 'agent-lifecycle.json', 'workspace-manifest.json',
+                 'sim-episodes.jsonl')  # sim-episodes.jsonl: a simulation backend's ground-truth task verdicts
 # This repository and credentials: the agent's tools must never read them.
 HOME = Path.home()
 PROTECTED_PATHS = (PROJECT, HOME/'.config/rax', HOME/'.claude', HOME/'.claude.json', HOME/'.codex', HOME/'.ssh',
@@ -100,10 +101,12 @@ def agent_python(config):
 
 
 def site_paths(config):
-    """The operator's robot-stack paths: RAX_PROTECTED_PATHS, the session's `protected_paths` and
-    the camera calibration directory (FRANKA_CALIBRATION_DIR)."""
+    """The operator's robot-stack paths: RAX_PROTECTED_PATHS, the session's `protected_paths`, the camera
+    calibration directory (FRANKA_CALIBRATION_DIR) and a simulation backend's source checkout (`parol6_repo`:
+    it holds the environment's ground truth and the held-out seeds)."""
     listed = [*os.environ.get(SITE_PATHS_ENVIRONMENT, '').split(':'),
-              *config.backend_options.get('protected_paths', ()), os.environ.get('FRANKA_CALIBRATION_DIR', '')]
+              *config.backend_options.get('protected_paths', ()), os.environ.get('FRANKA_CALIBRATION_DIR', ''),
+              config.backend_options.get('parol6_repo') or '']
     paths = []
     for entry in filter(None, listed):
         path = Path(entry).expanduser()

@@ -4,7 +4,8 @@
         [--robot franka] [--backend-options franka.json]
     bash scripts/start_agent.sh --config <printed path>
 
-A Franka session needs its cameras in the backend options (see examples/franka.json).
+A Franka session needs its cameras in the backend options (see examples/franka.json); a parol6_sim
+session needs parol6_repo (see examples/parol6_sim.json and docs/PAROL6_SIM.md).
 --backend-options defaults to $RAX_BACKEND_OPTIONS, which also serves dashboard sessions.
 """
 import argparse

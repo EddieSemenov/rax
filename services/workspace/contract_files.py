@@ -11,7 +11,9 @@ def describe(setup) -> str:
     listing = ('Tools: ' + ', '.join(f'`{name}`' for name in setup.tools)
                + '. The live tool schemas give arguments and limits. `status` reports the session budgets '
                'and the live robot; `request_operator` asks the human operator for help or a scene reset.')
-    return (f'# Session tools\n\nRobot: {setup.context()["robot"]["name"]} (real hardware). '
+    robot = setup.context()['robot']
+    kind = 'MuJoCo simulation of the real arm' if robot.get('simulated') else 'real hardware'
+    return (f'# Session tools\n\nRobot: {robot["name"]} ({kind}). '
             f'Observation profile: {setup.observation_profile}.\n\n{geometry}\n\n{listing}\n')
 
 

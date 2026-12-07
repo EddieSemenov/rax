@@ -51,3 +51,29 @@ def test_every_template_variable_is_a_setup_fact():
         if path.name == 'README.md' and path.parent.name == 'agent_skills':
             continue
         render(path.read_text(), Setup('franka'))
+
+
+@pytest.mark.parametrize('profile', ['rgbd', 'rgb-only'])
+def test_parol6_sim_workspace_is_robot_neutral_and_says_simulation(tmp_path, profile):
+    workspace = tmp_path/'ws'
+    build(recipe_for(), Setup('parol6_sim', 'pawn', 'claude', profile), workspace)
+    skills = sorted(p.name for p in (workspace/'.agents/skills').iterdir())
+    assert {'robot-interface', 'object-localization', 'manual-robot-control', 'autonomous-control'} <= set(skills)
+    assert 'live-stream' not in skills and 'wrist-camera-inspection' not in skills
+    for path in workspace.rglob('*.md'):
+        text = path.read_text()
+        assert '{{' not in text and '{%' not in text, path
+        assert 'franka' not in text.lower(), path
+    assert 'MuJoCo simulation' in (workspace/'MCP_SESSION.md').read_text()
+    agents = (workspace/'AGENTS.md').read_text()
+    assert 'simulated PAROL6' in agents and 'parol6_reset' in agents
+    localization = (workspace/'.agents/skills/object-localization/SKILL.md').read_text()
+    assert ('plane_z' in localization) == (profile == 'rgb-only')
+    contract = json.loads((workspace/'MCP_CONTRACT.json').read_text())
+    assert set(ROBOT_FACTS['parol6_sim']['tools']) <= set(contract['tools'])
+
+
+def test_every_template_variable_renders_for_the_simulated_parol6():
+    for path in [*ROOT.glob('auto_research_agent/*.md'), *ROOT.glob('agent_skills/task/**/*.md'),
+                 *ROOT.glob('agent_skills/perception/common/**/*.md'), *ROOT.glob('agent_blocks/**/*.md')]:
+        render(path.read_text(), Setup('parol6_sim'))

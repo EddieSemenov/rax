@@ -8,6 +8,10 @@ manipulation task through MCP tools served by a host-owned robot service. It fir
 solves the task by hand, then writes and tests its own controller, keeping notes and
 verified skills in its workspace.
 
+**This fork also runs a simulated PAROL6 desktop arm** (the MuJoCo chess scene from
+[parol6-manipulation](https://github.com/EddieSemenov/parol6-manipulation)) as the `parol6_sim` robot: see
+[docs/PAROL6_SIM.md](docs/PAROL6_SIM.md).
+
 The simulation branches and the [real-robot adaptation guide](https://github.com/robot-agent-exploration/rax/blob/main/docs/REAL_ROBOT_ADAPTATION.md)
 (design principles for bringing the harness to another robot) are linked from the
 [index](https://github.com/robot-agent-exploration/rax).

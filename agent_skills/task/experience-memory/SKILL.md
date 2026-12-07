@@ -20,8 +20,9 @@ uncertain; do not load the entire history. Keep learned procedures under
   relation, visible effect, and the saved frame paths. State what made it work so
   later attempts avoid repeating exploration or a superseded failure.
 - Update the matching tip when the same maneuver is refined.
-- The real scene drifts between attempts (objects are moved back by hand, lighting
-  changes): record the conditions under which a tip held, not only its numbers.
+- {% if robot.simulated %}Layouts change between resets (board pose, pieces, clutter): record the conditions under
+  which a tip held, not only its numbers.{% else %}The real scene drifts between attempts (objects are moved back by hand, lighting
+  changes): record the conditions under which a tip held, not only its numbers.{% endif %}
 
 ## Distill
 

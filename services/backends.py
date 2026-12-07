@@ -18,6 +18,7 @@ from importlib import import_module
 # registry key -> "module:Class"; the module is imported only when selected.
 BACKENDS = {
     'franka': 'services.franka.backend:FrankaBackend',
+    'parol6_sim': 'services.parol6_sim.backend:Parol6SimBackend',
     'mock': 'services.mock_backend:MockBackend',
 }
 

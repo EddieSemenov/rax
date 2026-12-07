@@ -1,6 +1,6 @@
 ---
 name: autonomous-control
-description: Run and debug Python robot control, then turn what worked by hand into an end-to-end autonomous controller and test it on the real scene with operator resets. Use for closed-loop scripts, switching between your script and direct control, and test runs.
+description: Run and debug Python robot control, then turn what worked by hand into an end-to-end autonomous controller and test it end to end on fresh scene layouts. Use for closed-loop scripts, switching between your script and direct control, and test runs.
 ---
 
 # Autonomous control
@@ -28,7 +28,7 @@ current observations to adapt to new layouts, rather than blindly replaying one 
 actions.
 
 - Hard-code reusable motion functions and decision rules on the MCP tools
-  (`franka_move_pose`, `franka_move_joints`, `{{ robot.gripper }}`) when suitable;
+  (`{{ robot.move }}`, `{{ robot.move_joints }}`, `{{ robot.gripper }}`) when suitable;
   [robot-interface](../robot-interface/SKILL.md) has the frames and limits.
 {% if gemini %}
 - Use Gemini when simple perception rules are insufficient. Write your own prompts and
@@ -81,7 +81,7 @@ steps and full runs:
 def main(ctx):
     reply = ctx.value("{{ robot.observe }}")
     # Your observation–decision–action loop, e.g.:
-    # ctx.value("franka_move_pose", position=[x, y, z], quaternion=q)
+    # ctx.value("{{ robot.move }}", position=[x, y, z], quaternion=q)
     # ctx.value("{{ robot.gripper }}", action="grasp", width=0.0, force=30)
     return {"ok": True}
 
@@ -119,12 +119,15 @@ retrying the same motion. Observations save full-resolution frames under
 
 ## End-to-end test runs
 
-There is no formal evaluation: you judge the controller by running it end to end on
-the real scene.
+There is no formal evaluation you can see: you judge the controller by running it end to
+end on {% if robot.simulated %}fresh scene layouts{% else %}the real scene{% endif %}.
 
-1. Bring the robot to a neutral state (gripper open, `franka_move_joints` preset
-   `home`), then call `request_operator` with kind `reset` and say what you need, e.g.
+{% if robot.reset %}1. Bring the robot to a neutral state (gripper open, {{ robot.neutral }}), then call
+   `{{ robot.reset }}` for a fresh scene layout.
+{%- else %}1. Bring the robot to a neutral state (gripper open, {{ robot.neutral }}), then call
+   `request_operator` with kind `reset` and say what you need, e.g.
    "please put the cubes back at new positions on the table". Wait for the answer.
+{%- endif %}
 2. Commit the controller version (`git` inside `code/<project>/`) and run it once,
    unattended: no direct robot calls while it runs. If it fails, read its report, log
    and frames, fix the code and go back to step 1; do not hand-finish a run and count
