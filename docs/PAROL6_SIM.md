@@ -1,13 +1,13 @@
 # Simulated PAROL6 (`parol6_sim`)
 
 This backend runs the RAX harness on a simulated PAROL6 desktop arm: the MuJoCo chess scene from
-[EddieSemenov/parol6-manipulation](https://github.com/EddieSemenov/parol6-manipulation). The agent gets the same
+[EddieSemenov/vaucanson-rsr](https://github.com/EddieSemenov/vaucanson-rsr). The agent gets the same
 kind of tools a real-arm backend gives (checked pose and joint moves, a gripper, a calibrated camera, a dry run,
 a hold), so what it learns here, and the controllers it writes, carry over to the real arm later.
 
 ## How it fits together
 
-- The backend (`services/parol6_sim/backend.py`) builds `ChessEnv` from a parol6-manipulation checkout named by
+- The backend (`services/parol6_sim/backend.py`) builds `ChessEnv` from a vaucanson-rsr checkout named by
   the backend option `parol6_repo`. It uses that repository's environment, kinematics, motion timing and limits,
   and changes nothing in it.
 - Every planned path is checked on the robot model before the arm moves: joint limits (the real arm's firmware
@@ -19,13 +19,13 @@ a hold), so what it learns here, and the controllers it writes, carry over to th
 - `parol6_reset` gives the agent a fresh layout from the `dev` seed bank. It is not told which seed.
 - Task success is judged by the environment with ground truth and written to `<session>/sim-episodes.jsonl`, one
   record per episode (seed, first success step, final placement error). The agent's sandbox cannot read that
-  file or the parol6-manipulation checkout.
+  file or the vaucanson-rsr checkout.
 
 ## Setup
 
-1. Clone parol6-manipulation next to this repository and set up its environment as its README says.
+1. Clone vaucanson-rsr next to this repository and set up its environment as its README says.
 2. The robot service's Python needs this branch's requirements (`numpy`, `scipy`, `opencv-python`, `pyyaml`,
-   `jinja2`, `pillow`, `pytest`) plus parol6-manipulation's (`mujoco`, `trimesh`, ...). The simplest way is one
+   `jinja2`, `pillow`, `pytest`) plus vaucanson-rsr's (`mujoco`, `trimesh`, ...). The simplest way is one
    environment with both sets; point `RAX_PYTHON` at it.
 3. Rendering is headless: the backend sets `MUJOCO_GL=egl` unless you set it yourself.
 4. Copy `examples/parol6_sim.json` and set `parol6_repo` to the absolute path of the checkout.

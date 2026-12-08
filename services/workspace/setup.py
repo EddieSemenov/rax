@@ -18,7 +18,7 @@ ROBOT_FACTS = {
              'overview_camera': 'none', 'overview': 'no camera', 'cameras': (),
              'move_joints': 'mock_move', 'stream': None, 'reset': None, 'neutral': '`mock_move` to the origin',
              'simulated': False},
-    # PAROL6 in the parol6-manipulation MuJoCo chess scene (services/parol6_sim). Exploration resets are a tool;
+    # PAROL6 in the vaucanson-rsr MuJoCo chess scene (services/parol6_sim). Exploration resets are a tool;
     # task success is judged by the environment and written where the agent cannot read it.
     'parol6_sim': {'name': 'PAROL6', 'status': 'parol6_status', 'observe': 'parol6_observe',
                    'move': 'parol6_move_pose', 'gripper': 'parol6_gripper', 'pixel': 'parol6_pixel_to_position',

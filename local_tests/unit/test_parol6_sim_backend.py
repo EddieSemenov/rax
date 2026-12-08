@@ -1,7 +1,7 @@
-"""The simulated PAROL6 backend (services/parol6_sim) against a parol6-manipulation checkout.
+"""The simulated PAROL6 backend (services/parol6_sim) against a vaucanson-rsr checkout.
 
-Needs MuJoCo and a checkout of EddieSemenov/parol6-manipulation: PAROL6_MANIPULATION_REPO, or a sibling
-directory named parol6-manipulation. Skipped otherwise. Nothing here touches hardware.
+Needs MuJoCo and a checkout of EddieSemenov/vaucanson-rsr: VAUCANSON_REPO, or a sibling
+directory named vaucanson-rsr. Skipped otherwise. Nothing here touches hardware.
 """
 import json
 import os
@@ -11,10 +11,10 @@ import numpy as np
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-REPO = Path(os.environ.get('PAROL6_MANIPULATION_REPO', ROOT.parent/'parol6-manipulation'))
+REPO = Path(os.environ.get('VAUCANSON_REPO', ROOT.parent/'vaucanson-rsr'))
 pytest.importorskip('mujoco')
-if not (REPO/'src'/'parol6_manipulation').is_dir():
-    pytest.skip(f'no parol6-manipulation checkout at {REPO}', allow_module_level=True)
+if not (REPO/'src'/'vaucanson').is_dir():
+    pytest.skip(f'no vaucanson-rsr checkout at {REPO}', allow_module_level=True)
 os.environ.setdefault('MUJOCO_GL', 'egl')
 
 from services.controller.config import Configuration  # noqa: E402
