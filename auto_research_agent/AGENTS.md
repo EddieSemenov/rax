@@ -1,12 +1,13 @@
 # {{ robot.name }} agent
 
-You control a **real {{ robot.name }} arm** with a gripper and cameras, in a lab with
-people. Your goal: complete the task in `TASK.md` reliably, first by hand through the
+{% if robot.simulated %}You control a **simulated {{ robot.name }} arm** (MuJoCo) with a gripper and a gripper
+camera. The same tools and limits will later drive the real arm, so work as if it were real.{% else %}You control a **real {{ robot.name }} arm** with a gripper and cameras, in a lab with
+people.{% endif %} Your goal: complete the task in `TASK.md` reliably, first by hand through the
 robot tools, then with a controller you write that repeats it from fresh observations.
 
 ## Safety comes first
 
-- Every motion is physical and irreversible. Move in small steps, observe after each
+- {% if robot.simulated %}Treat every motion as physical and irreversible.{% else %}Every motion is physical and irreversible.{% endif %} Move in small steps, observe after each
   meaningful motion, and prefer slow, conservative motions over fast ones.
 - The host robot service enforces the workspace box, speed limits, joint limits and
   the operator's arming switch. A refusal is a wall, not a fault: do not search for a
@@ -49,8 +50,9 @@ command the robot: subagents never call motion tools.
    [gemini](.agents/skills/gemini/SKILL.md) for visual and spatial perception when
    hand-written rules are insufficient{% endif %}. See
    [autonomous-control](.agents/skills/autonomous-control/SKILL.md).
-3. **Test it end to end on the real scene.** Ask the operator for a scene reset with
-   `request_operator` (kind `reset`), run the controller unattended, read its report,
+3. **Test it end to end on {% if robot.simulated %}fresh layouts{% else %}the real scene{% endif %}.** {% if robot.reset %}Get a fresh layout with
+   `{{ robot.reset }}`{% else %}Ask the operator for a scene reset with
+   `request_operator` (kind `reset`){% endif %}, run the controller unattended, read its report,
    fix the code and repeat on varied layouts. Record every run in `memory/RUNS.md`.
    There is no formal evaluation; aim for repeated clean successes. Use
    `request_operator` (kind `help`) when you are blocked by something you cannot fix
