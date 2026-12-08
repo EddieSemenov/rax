@@ -1,6 +1,6 @@
-"""MCP backend for a simulated PAROL6: the parol6-manipulation MuJoCo chess scene (ChessEnv).
+"""MCP backend for a simulated PAROL6: the vaucanson-rsr MuJoCo chess scene (ChessEnv).
 
-The arm, gripper, camera and scene come from a checkout of EddieSemenov/parol6-manipulation, named by the
+The arm, gripper, camera and scene come from a checkout of EddieSemenov/vaucanson-rsr, named by the
 backend option `parol6_repo`. That repository is read, never changed: this backend builds the environment
 through its public interfaces (ChessEnv, Kinematics, motion timing, the limits and keep-out config).
 
@@ -37,7 +37,7 @@ from services.franka import arming
 
 WORKSPACE_NAME = 'agent-workspace'
 DEFAULTS = {
-    'parol6_repo': None,              # required: path to a parol6-manipulation checkout
+    'parol6_repo': None,              # required: path to a vaucanson-rsr checkout
     'task_name': 'pawn_move',         # a name in configs/tasks.json of that checkout
     'seed_bank': 'dev',               # a bank in configs/seed_banks.json
     'allow_heldout': False,           # operator only: allow seed_bank "heldout" for a reported number
@@ -112,19 +112,19 @@ class Parol6SimBackend:
         self.options = {**DEFAULTS, **config.backend_options}
         repo = self.options['parol6_repo']
         if not repo:
-            raise ValueError('parol6_sim needs the backend option parol6_repo (a parol6-manipulation checkout)')
+            raise ValueError('parol6_sim needs the backend option parol6_repo (a vaucanson-rsr checkout)')
         self.repo = Path(repo).expanduser().resolve()
-        if not (self.repo/'src'/'parol6_manipulation').is_dir():
-            raise ValueError(f'{self.repo} is not a parol6-manipulation checkout (no src/parol6_manipulation)')
+        if not (self.repo/'src'/'vaucanson').is_dir():
+            raise ValueError(f'{self.repo} is not a vaucanson-rsr checkout (no src/vaucanson)')
         os.environ.setdefault('MUJOCO_GL', 'egl')
         if str(self.repo/'src') not in sys.path:
             sys.path.insert(0, str(self.repo/'src'))
 
-        from parol6_manipulation.control import motion
-        from parol6_manipulation.control.kinematics import Kinematics
-        from parol6_manipulation.control.safety import Limits
-        from parol6_manipulation.sim import chess
-        from parol6_manipulation.sim.env import DT, Action
+        from vaucanson.control import motion
+        from vaucanson.control.kinematics import Kinematics
+        from vaucanson.control.safety import Limits
+        from vaucanson.sim import chess
+        from vaucanson.sim.env import DT, Action
 
         self._motion, self._chess, self._Action, self.dt = motion, chess, Action, DT
         tasks = {t.name: t for t in chess.load_tasks()}
@@ -151,16 +151,16 @@ class Parol6SimBackend:
         self.env = env or chess.ChessEnv(scene=self.options['scene'])
         try:
             self.kin = Kinematics(limits_file=self.repo/'configs'/'parol6_limits.json')
-        except TypeError:  # parol6-manipulation before its IK used the config limits (its PR #12)
+        except TypeError:  # vaucanson-rsr before its IK used the config limits (its PR #12)
             self.kin = Kinematics()
             self.kin.lower = np.maximum(self.kin.lower, limits.pos_min[:6])
             self.kin.upper = np.minimum(self.kin.upper, limits.pos_max[:6])
         self.keepout = None
         if self.options['scene']:
-            from parol6_manipulation.control.keepout import Keepout
+            from vaucanson.control.keepout import Keepout
             self.keepout = Keepout.from_config(self.repo/'configs'/'parol6_limits.json', force=True)
         import mujoco
-        from parol6_manipulation.sim.model import ARM_BODIES
+        from vaucanson.sim.model import ARM_BODIES
         m = self.kin.model
         arm_bodies = {m.body(name).id for name in ARM_BODIES}
         self._arm_geoms = [g for g in range(m.ngeom) if m.geom_bodyid[g] in arm_bodies and m.geom_contype[g]]
